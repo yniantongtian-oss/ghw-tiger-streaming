@@ -24,6 +24,12 @@ EventStreams (SSE) ──► ingest.py (micro-batched COPY every 2 s) ──► 
 
 Screenshot of the dashboard during a live run: [`results/dashboard.png`](results/dashboard.png).
 
+## Offline checks
+
+Run `python -m unittest` without database credentials. The [four-project report reader](https://github.com/yniantongtian-oss/ghw-tiger-cli-mcp#offline-reports) combines the saved weather, MCP, streaming and vector-search results from sibling checkouts.
+
+A bounded ingest drains its final partial batch on normal termination. The duration is checked as events arrive, so a stalled feed can delay shutdown. The flush interval must be positive.
+
 ## Run it
 ```bash
 cp .env.example .env && export $(grep -v '^#' .env | xargs)
@@ -32,8 +38,8 @@ python ingest.py &                 # stream forever (or --seconds 600)
 streamlit run app.py               # http://localhost:8501
 python report.py                   # snapshot -> results/RESULTS.md
 ```
-`ci/run-live.yml` streams for ~5 minutes in GitHub Actions, screenshots the dashboard with headless Chromium and commits the results
-(secret: `DATABASE_URL`). Copy it to `.github/workflows/` to enable it.
+`.github/workflows/run-live.yml` streams for ~5 minutes in GitHub Actions, screenshots the dashboard with headless Chromium and commits the results
+(secret: `DATABASE_URL`). Use **Actions → run-against-tiger-cloud → Run workflow** to launch the existing manual workflow.
 
 ## Stack
 Tiger Cloud (TimescaleDB) · hypertables · continuous aggregates · columnstore + retention policies · Wikimedia EventStreams (SSE) ·
